@@ -56,7 +56,19 @@ public enum Endpoint {
     ADMIN_USERS_ID(
             "/admin/users/{id}",
             BaseModel.class,
-            BaseModel.class);
+            BaseModel.class
+    ),
+    TRANSFER_WITH_FRAUD_CHECK(
+            "/accounts/transfer-with-fraud-check",
+            TransferMoneyRequestMockImage.class,
+            TransferMoneyResponseMockImage.class
+    ),
+    FRAUD_CHECK_STATUS(
+            "/accounts/fraud-check/{transactionId}",
+            BaseModel.class,
+            FraudCheckResponse.class
+    );
+
 
     private final String url;
     private final Class<? extends BaseModel> requestModel;

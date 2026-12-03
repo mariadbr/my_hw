@@ -22,7 +22,7 @@ public class TransferMoneyTest extends BaseUiTest {
     private static final float DEPOSIT_AMOUNT = 5000f;
 
     @Test
-    @UserSession(2)
+    @UserSession(value = 2, auth = 1)
     @WithAccount
     @Deposit(user = 1, amount = DEPOSIT_AMOUNT)
     @TestVersion({"with_database_with_fix"})

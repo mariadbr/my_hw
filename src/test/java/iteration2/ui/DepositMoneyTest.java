@@ -16,7 +16,7 @@ import java.math.RoundingMode;
 
 public class DepositMoneyTest extends BaseUiTest {
     @Test
-    @UserSession
+    @UserSession(auth = 1)
     @WithAccount
     @TestVersion({"with_database_with_fix"})
 //    "with_deletion"?
@@ -45,7 +45,7 @@ public class DepositMoneyTest extends BaseUiTest {
     }
 
     @Test
-    @UserSession
+    @UserSession(auth = 1)
     @WithAccount
     @TestVersion({"with_deletion", "with_database_with_fix"})
     public void userCannotDepositInvalidAmount() {

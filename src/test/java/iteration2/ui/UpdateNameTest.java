@@ -14,7 +14,7 @@ import ui.UserDashboard;
 
 public class UpdateNameTest extends BaseUiTest {
     @Test
-    @UserSession
+    @UserSession(auth = 1)
     @TestVersion({"with_deletion", "with_database_with_fix"})
     public void userCanUpdateName() {
         String newName = RandomData.getRandomValidName();
@@ -39,7 +39,7 @@ public class UpdateNameTest extends BaseUiTest {
     }
 
     @Test
-    @UserSession
+    @UserSession(auth = 1)
     @TestVersion({"with_deletion", "with_database_with_fix"})
     public void userCannotUpdateNameWithInvalidValue() {
         new UserDashboard()

@@ -34,6 +34,14 @@ public class UserSteps {
                 .post(depositMoneyRequest);
     }
 
+    public DepositMoneyResponse depositMoney(DepositMoneyRequestMockImage depositMoneyRequest) {
+        return new ValidatedCrudRequester<DepositMoneyResponse>(
+                RequestSpecs.authAsUser(username, password),
+                Endpoint.ACCOUNTS_DEPOSIT,
+                ResponseSpecs.requestReturnsOK())
+                .post(depositMoneyRequest);
+    }
+
     public DepositMoneyResponse depositMaxDepositAmount(long accountId) {
         DepositMoneyRequest depositMoneyRequest = RandomModelGenerator.generate(DepositMoneyRequest.class);
         depositMoneyRequest.setId(accountId);
@@ -75,7 +83,8 @@ public class UserSteps {
                 RequestSpecs.authAsUser(username, password),
                 Endpoint.CUSTOMER_ACCOUNTS,
                 ResponseSpecs.requestReturnsOK())
-                .getList(new TypeRef<List<GetCustomerAccountsResponse>>() {});
+                .getList(new TypeRef<List<GetCustomerAccountsResponse>>() {
+                });
     }
 
     public List<GetTransactionResponse> getTransactions(long id) {
@@ -83,6 +92,21 @@ public class UserSteps {
                 RequestSpecs.authAsUser(username, password),
                 Endpoint.ACCOUNT_TRANSACTIONS,
                 ResponseSpecs.requestReturnsOK())
-                .getListById(id, new TypeRef<List<GetTransactionResponse>>() {});
+                .getListById(id, new TypeRef<List<GetTransactionResponse>>() {
+                });
+    }
+
+    public TransferMoneyResponseMockImage transferWithFraudCheck(Long senderAccountId, Long receiverAccountId, float amount) {
+        TransferMoneyRequestMockImage transferRequest = TransferMoneyRequestMockImage.builder()
+                    .senderAccountId(senderAccountId)
+                    .receiverAccountId(receiverAccountId)
+                    .amount(amount)
+                    .description("Test transfer with fraud check")
+                    .build();
+
+            return new ValidatedCrudRequester<TransferMoneyResponseMockImage>(
+                    RequestSpecs.authAsUser(username, password),
+                    Endpoint.TRANSFER_WITH_FRAUD_CHECK,
+                    ResponseSpecs.requestReturnsOK()).post(transferRequest);
     }
 }
