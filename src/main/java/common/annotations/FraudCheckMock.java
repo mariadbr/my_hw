@@ -8,6 +8,11 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.TYPE})
 public @interface FraudCheckMock {
+    enum ServiceFault {
+        NONE,
+        CONNECTION_RESET
+    }
+
     /**
      * The fraud check status to return
      */
@@ -42,6 +47,15 @@ public @interface FraudCheckMock {
      * The WireMock port to use
      */
     int port() default 8080;
+
+    /** HTTP status returned by the mocked Fraud service. */
+    int httpStatus() default 200;
+
+    /** Delay before the mocked service responds, used to simulate a timeout. */
+    int delayMs() default 0;
+
+    /** Transport-level failure to simulate. */
+    ServiceFault serviceFault() default ServiceFault.NONE;
 
     /**
      * The endpoint path to mock

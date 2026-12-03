@@ -3,6 +3,7 @@ package iteration2.api;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import com.github.tomakehurst.wiremock.http.Fault;
 import common.annotations.FraudCheckMock;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -48,12 +49,20 @@ public class FraudCheckWireMockExtension implements BeforeEachCallback, AfterEac
                 annotation.requiresManualReview(),
                 annotation.additionalVerificationRequired());
 
+        var response = aResponse()
+                .withStatus(annotation.httpStatus())
+                .withHeader("Content-Type", "application/json")
+                .withBody(responseBody);
+
+        if (annotation.delayMs() > 0) {
+            response.withFixedDelay(annotation.delayMs());
+        }
+        if (annotation.serviceFault() == FraudCheckMock.ServiceFault.CONNECTION_RESET) {
+            response.withFault(Fault.CONNECTION_RESET_BY_PEER);
+        }
+
         // Mock the fraud detection service endpoint
-        stubFor(post(urlPathMatching(annotation.endpoint()))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody(responseBody)));
+        stubFor(post(urlPathMatching(annotation.endpoint())).willReturn(response));
     }
 
     @Override
