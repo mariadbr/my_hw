@@ -4,5 +4,6 @@ import io.restassured.response.ValidatableResponse;
 
 public interface GetAll {
     ValidatableResponse getList();
+
     ValidatableResponse getListById(long id);
 }

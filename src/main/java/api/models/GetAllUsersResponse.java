@@ -9,7 +9,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class GetAllUsersResponse extends BaseModel{
+public class GetAllUsersResponse extends BaseModel {
     private long id;
     private String username;
     private String password;

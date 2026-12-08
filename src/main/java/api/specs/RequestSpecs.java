@@ -1,21 +1,22 @@
 package api.specs;
 
 import api.configs.Config;
-import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.filter.log.RequestLoggingFilter;
-import io.restassured.filter.log.ResponseLoggingFilter;
-import io.restassured.http.ContentType;
-import io.restassured.specification.RequestSpecification;
 import api.models.LoginUserRequest;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.requesters.CrudRequester;
 
-import java.util.HashMap;
-import java.util.List;
+import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.config.LogConfig;
+import io.restassured.config.RestAssuredConfig;
+import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
+
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class RequestSpecs {
-    private static final Map<String, String> authHeaders = new HashMap<>(Map.of("admin", "Basic YWRtaW46YWRtaW4="));
+    private static final Map<String, String> authHeaders =
+            new ConcurrentHashMap<>(Map.of("admin", "Basic YWRtaW46YWRtaW4="));
 
     private RequestSpecs() {}
 
@@ -23,8 +24,12 @@ public class RequestSpecs {
         return new RequestSpecBuilder()
                 .setContentType(ContentType.JSON)
                 .setAccept(ContentType.JSON)
-                .addFilters(List.of(new RequestLoggingFilter(),
-                        new ResponseLoggingFilter()))
+                .setConfig(
+                        RestAssuredConfig.config()
+                                .logConfig(
+                                        LogConfig.logConfig()
+                                                .enableLoggingOfRequestAndResponseIfValidationFails()
+                                                .blacklistHeader("Authorization")))
                 .setBaseUri(Config.getProperty("server") + Config.getProperty("apiVersion"));
     }
 
@@ -33,22 +38,25 @@ public class RequestSpecs {
     }
 
     public static RequestSpecification adminSpec() {
-        return defaultRequestBuilder()
-                .addHeader("authorization", authHeaders.get("admin"))
-                .build();
+        return defaultRequestBuilder().addHeader("authorization", authHeaders.get("admin")).build();
     }
 
     public static String getAuthHeader(String username, String password) {
         String userAuthHeader;
 
         if (!authHeaders.containsKey(username)) {
-            userAuthHeader = new CrudRequester(
-                    RequestSpecs.unauthSpec(),
-                    Endpoint.AUTH_LOGIN,
-                    ResponseSpecs.requestReturnsOK())
-                    .post(LoginUserRequest.builder().username(username).password(password).build())
-                    .extract()
-                    .header("authorization");
+            userAuthHeader =
+                    new CrudRequester(
+                                    RequestSpecs.unauthSpec(),
+                                    Endpoint.AUTH_LOGIN,
+                                    ResponseSpecs.requestReturnsOK())
+                            .post(
+                                    LoginUserRequest.builder()
+                                            .username(username)
+                                            .password(password)
+                                            .build())
+                            .extract()
+                            .header("authorization");
 
             authHeaders.put(username, userAuthHeader);
         } else {
@@ -56,6 +64,10 @@ public class RequestSpecs {
         }
 
         return userAuthHeader;
+    }
+
+    public static void forgetUser(String username) {
+        authHeaders.remove(username);
     }
 
     public static RequestSpecification authAsUser(String username, String password) {

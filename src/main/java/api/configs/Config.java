@@ -2,6 +2,7 @@ package api.configs;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Locale;
 import java.util.Properties;
 
 public class Config {
@@ -9,7 +10,8 @@ public class Config {
     private final Properties properties = new Properties();
 
     private Config() {
-        try (InputStream input = getClass().getClassLoader().getResourceAsStream("config.properties")) {
+        try (InputStream input =
+                getClass().getClassLoader().getResourceAsStream("config.properties")) {
             if (input == null) {
                 throw new RuntimeException("config.properties not found in resources");
             }
@@ -20,6 +22,15 @@ public class Config {
     }
 
     public static String getProperty(String key) {
-        return INSTANCE.properties.getProperty(key);
+        // Приоритет: JVM-параметр -D → переменная окружения → config.properties
+        String value = System.getProperty(key);
+        if (value == null) {
+            String environmentKey =
+                    key.replaceAll("([a-z])([A-Z])", "$1_$2")
+                            .replace('.', '_')
+                            .toUpperCase(Locale.ROOT);
+            value = System.getenv(environmentKey);
+        }
+        return value != null ? value : INSTANCE.properties.getProperty(key);
     }
 }

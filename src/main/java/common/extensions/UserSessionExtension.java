@@ -2,20 +2,22 @@ package common.extensions;
 
 import api.models.CreateUserRequest;
 import api.requests.steps.AdminSteps;
+import api.specs.RequestSpecs;
+
 import common.annotations.UserSession;
 import common.storage.SessionStorage;
+
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
-import ui.BasePage;
 
-import java.util.ArrayList;
-import java.util.List;
+import ui.BasePage;
 
 public class UserSessionExtension implements BeforeEachCallback, AfterEachCallback {
     @Override
     public void beforeEach(ExtensionContext extensionContext) throws Exception {
-        UserSession annotation = extensionContext.getRequiredTestMethod().getAnnotation(UserSession.class);
+        UserSession annotation =
+                extensionContext.getRequiredTestMethod().getAnnotation(UserSession.class);
 
         if (annotation != null) {
             int userCount = annotation.value();
@@ -26,19 +28,13 @@ public class UserSessionExtension implements BeforeEachCallback, AfterEachCallba
             }
             if (authUser < 0 || authUser > userCount) {
                 throw new IllegalArgumentException(
-                        "@UserSession auth must be 0 (disabled) or a user number from 1 to " + userCount
-                );
+                        "@UserSession auth must be 0 (disabled) or a user number from 1 to "
+                                + userCount);
             }
-
-            List<CreateUserRequest> users = new ArrayList<>();
 
             for (int i = 0; i < userCount; i++) {
-                CreateUserRequest user = AdminSteps.createUserReturnRequest();
-
-                users.add(user);
+                AdminSteps.createUserReturnRequest();
             }
-
-            SessionStorage.addUsers(users);
 
             if (authUser > 0) {
                 CreateUserRequest user = SessionStorage.getUser(authUser);
@@ -51,7 +47,27 @@ public class UserSessionExtension implements BeforeEachCallback, AfterEachCallba
     @Override
     public void afterEach(ExtensionContext extensionContext) {
         try {
-            SessionStorage.getAllUsersIds().forEach(AdminSteps::deleteById);
+            RuntimeException cleanupFailure = null;
+
+            for (int i = 1; i <= SessionStorage.getSessionCount(); i++) {
+
+                try {
+                    AdminSteps.deleteById(SessionStorage.getSessionData(i).getId());
+                } catch (RuntimeException | AssertionError failure) {
+
+                    if (cleanupFailure == null) {
+                        cleanupFailure = new RuntimeException("Failed to delete test users");
+                    }
+
+                    cleanupFailure.addSuppressed(failure);
+                } finally {
+                    RequestSpecs.forgetUser(SessionStorage.getUser(i).getUsername());
+                }
+            }
+
+            if (cleanupFailure != null) {
+                throw cleanupFailure;
+            }
         } finally {
             SessionStorage.clear();
         }

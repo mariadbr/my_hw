@@ -7,7 +7,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class TransferMoneyRequestMockImage extends BaseModel{
+public class TransferWithFraudCheckRequest extends BaseModel {
     private long senderAccountId;
     private long receiverAccountId;
     private float amount;

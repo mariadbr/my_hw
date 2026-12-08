@@ -7,6 +7,6 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class UpdateCustomerProfileRequest extends BaseModel{
+public class UpdateCustomerProfileRequest extends BaseModel {
     private String name;
 }

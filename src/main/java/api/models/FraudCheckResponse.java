@@ -7,7 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class FraudCheckResponse extends BaseModel{
+public class FraudCheckResponse extends BaseModel {
     private String transactionId;
     private String status;
     private String message;

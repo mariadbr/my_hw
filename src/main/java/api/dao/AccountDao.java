@@ -7,7 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class AccountDao extends BaseDao{
+public class AccountDao extends BaseDao {
     private Long id;
     private String accountNumber;
     private float balance;

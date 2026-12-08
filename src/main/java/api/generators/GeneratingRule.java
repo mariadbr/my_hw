@@ -8,5 +8,9 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
 public @interface GeneratingRule {
-    String regex();
+    String regex() default "";
+
+    int minCents() default -1;
+
+    int maxCents() default -1;
 }

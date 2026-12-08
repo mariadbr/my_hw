@@ -13,7 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 public class DataBaseSteps {
-    public enum Table{
+    public enum Table {
         CUSTOMERS("customers"),
         ACCOUNTS("accounts"),
         TRANSACTIONS("transactions");
@@ -86,10 +86,11 @@ public class DataBaseSteps {
     }
 
     public static void updateAccountBalance(Long accountId, Double newBalance) {
-        try (Connection connection = DriverManager.getConnection(
-                Config.getProperty("db.url"),
-                Config.getProperty("db.username"),
-                Config.getProperty("db.password"))) {
+        try (Connection connection =
+                DriverManager.getConnection(
+                        Config.getProperty("db.url"),
+                        Config.getProperty("db.username"),
+                        Config.getProperty("db.password"))) {
 
             String sql = "UPDATE accounts SET balance = ? WHERE id = ?";
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -107,4 +108,3 @@ public class DataBaseSteps {
         }
     }
 }
-

@@ -1,13 +1,14 @@
 package ui;
 
-import com.codeborne.selenide.Selectors;
-import com.codeborne.selenide.SelenideElement;
-import lombok.Getter;
-
 import static com.codeborne.selenide.Selenide.$;
 
+import com.codeborne.selenide.Selectors;
+import com.codeborne.selenide.SelenideElement;
+
+import lombok.Getter;
+
 @Getter
-public class UserDashboard extends BasePage<UserDashboard>{
+public class UserDashboard extends BasePage<UserDashboard> {
     public static final String USER_DEFAULT_NAME = "Noname";
 
     private SelenideElement depositMoneyButton = $(Selectors.byText("💰 Deposit Money"));

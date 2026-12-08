@@ -7,7 +7,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class TransferMoneyRequest extends BaseModel{
+public class TransferMoneyRequest extends BaseModel {
     private long senderAccountId;
     private long receiverAccountId;
     private float amount;

@@ -7,11 +7,11 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.*;
 
-//сравниватель
+// сравниватель
 public class RandomModelGenerator {
     private static final Random random = new Random();
 
-    public static  <T> T generate(Class<T> clazz) {
+    public static <T> T generate(Class<T> clazz) {
         try {
             T instance = clazz.getDeclaredConstructor().newInstance();
             for (Field field : getAllFields(clazz)) {
@@ -20,7 +20,11 @@ public class RandomModelGenerator {
                 Object value;
                 GeneratingRule rule = field.getAnnotation(GeneratingRule.class);
                 if (rule != null) {
-                    value = generateFromRegex(rule.regex(), field.getType());
+                    if (!rule.regex().isEmpty()) {
+                        value = generateFromRegex(rule.regex(), field.getType());
+                    } else {
+                        value = generateMoney(rule, field.getType());
+                    }
                 } else {
                     value = generateRandomValue(field);
                 }
@@ -65,6 +69,16 @@ public class RandomModelGenerator {
         }
     }
 
+    private static float generateMoney(GeneratingRule rule, Class<?> type) {
+        if (type != float.class && type != Float.class) {
+            throw new IllegalArgumentException("Money generation requires a float field");
+        }
+        if (rule.minCents() <= 0 || rule.maxCents() < rule.minCents()) {
+            throw new IllegalArgumentException("Invalid money generation range");
+        }
+        return random.nextInt(rule.minCents(), rule.maxCents() + 1) / 100.0f;
+    }
+
     private static Object generateFromRegex(String regex, Class<?> type) {
         RgxGen rgxGen = new RgxGen(regex);
         String result = rgxGen.generate();
@@ -84,7 +98,8 @@ public class RandomModelGenerator {
             ParameterizedType pt = (ParameterizedType) genericType;
             Type actualType = pt.getActualTypeArguments()[0];
             if (actualType == String.class) {
-                return List.of(UUID.randomUUID().toString().substring(0, 5),
+                return List.of(
+                        UUID.randomUUID().toString().substring(0, 5),
                         UUID.randomUUID().toString().substring(0, 5));
             }
         }

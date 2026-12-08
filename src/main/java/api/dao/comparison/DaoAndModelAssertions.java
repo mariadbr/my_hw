@@ -2,6 +2,7 @@ package api.dao.comparison;
 
 import api.dao.BaseDao;
 import api.models.BaseModel;
+
 import org.assertj.core.api.AbstractAssert;
 
 public class DaoAndModelAssertions {

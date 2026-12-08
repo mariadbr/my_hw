@@ -7,7 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class UserDao extends BaseDao{
+public class UserDao extends BaseDao {
     private Long id;
     private String username;
     private String password;

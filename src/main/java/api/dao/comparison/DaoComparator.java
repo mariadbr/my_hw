@@ -11,10 +11,12 @@ public class DaoComparator {
     }
 
     public void compare(Object apiResponse, Object dao) {
-        DaoComparisonConfigLoader.DaoComparisonRule rule = configLoader.getRuleFor(apiResponse.getClass());
+        DaoComparisonConfigLoader.DaoComparisonRule rule =
+                configLoader.getRuleFor(apiResponse.getClass());
 
         if (rule == null) {
-            throw new RuntimeException("No comparison rule found for " + apiResponse.getClass().getSimpleName());
+            throw new RuntimeException(
+                    "No comparison rule found for " + apiResponse.getClass().getSimpleName());
         }
 
         Map<String, String> fieldMappings = rule.getFieldMappings();
@@ -26,13 +28,11 @@ public class DaoComparator {
             Object apiValue = getFieldValue(apiResponse, apiFieldName);
             Object daoValue = getFieldValue(dao, daoFieldName);
 
-            System.out.println("API type: " + apiValue.getClass().getName());
-            System.out.println("DAO type: " + daoValue.getClass().getName());
-
             if (!Objects.equals(apiValue, daoValue)) {
-                throw new AssertionError(String.format(
-                        "Field mismatch for %s: API=%s, DAO=%s",
-                        apiFieldName, apiValue, daoValue));
+                throw new AssertionError(
+                        String.format(
+                                "Field mismatch for %s: API=%s, DAO=%s",
+                                apiFieldName, apiValue, daoValue));
             }
         }
     }

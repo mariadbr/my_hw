@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Condition { // where column operator value
-    //where username = "Alex" -> любое из условий будет описано этими 3 параметрами
+    // where username = "Alex" -> любое из условий будет описано этими 3 параметрами
     private String column;
     private Object value;
     private String operator;
@@ -25,4 +25,3 @@ public class Condition { // where column operator value
         return new Condition(column, value, "LIKE");
     }
 }
-

@@ -10,8 +10,6 @@ import java.lang.annotation.Target;
 public @interface UserSession {
     int value() default 1;
 
-    /**
-     * Номер пользователя для авторизации в UI. Значение 0 отключает авторизацию.
-     */
+    /** Номер пользователя для авторизации в UI. Значение 0 отключает авторизацию. */
     int auth() default 0;
 }

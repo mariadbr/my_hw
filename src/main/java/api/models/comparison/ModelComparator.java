@@ -7,7 +7,8 @@ import java.util.Map;
 import java.util.Objects;
 
 public class ModelComparator {
-    public static <A, B> ComparisonResult compareFields(A request, B response, Map<String, String> fieldMappings) {
+    public static <A, B> ComparisonResult compareFields(
+            A request, B response, Map<String, String> fieldMappings) {
         List<Mismatch> mismatches = new ArrayList<>();
 
         for (Map.Entry<String, String> entry : fieldMappings.entrySet()) {
@@ -38,7 +39,8 @@ public class ModelComparator {
                 throw new RuntimeException("Cannot access field: " + fieldName, e);
             }
         }
-        throw new RuntimeException("Field not found: " + fieldName + " in class " + obj.getClass().getName());
+        throw new RuntimeException(
+                "Field not found: " + fieldName + " in class " + obj.getClass().getName());
     }
 
     public static class ComparisonResult {
@@ -63,9 +65,13 @@ public class ModelComparator {
             }
             StringBuilder sb = new StringBuilder("Mismatched fields:\n");
             for (Mismatch m : mismatches) {
-                sb.append("- ").append(m.fieldName)
-                        .append(": expected=").append(m.expected)
-                        .append(", actual=").append(m.actual).append("\n");
+                sb.append("- ")
+                        .append(m.fieldName)
+                        .append(": expected=")
+                        .append(m.expected)
+                        .append(", actual=")
+                        .append(m.actual)
+                        .append("\n");
             }
             return sb.toString();
         }

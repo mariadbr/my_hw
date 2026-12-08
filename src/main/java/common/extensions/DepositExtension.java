@@ -2,8 +2,10 @@ package common.extensions;
 
 import api.models.CreateAccountResponse;
 import api.models.DepositMoneyRequest;
+
 import common.annotations.Deposit;
 import common.storage.SessionStorage;
+
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 

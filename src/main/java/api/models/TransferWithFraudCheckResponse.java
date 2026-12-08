@@ -7,7 +7,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class TransferMoneyResponseMockImage extends BaseModel{
+public class TransferWithFraudCheckResponse extends BaseModel {
     private String status;
     private String message;
     private Long transactionId;

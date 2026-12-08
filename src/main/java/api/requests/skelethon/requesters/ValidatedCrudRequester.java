@@ -1,21 +1,27 @@
 package api.requests.skelethon.requesters;
 
-import io.restassured.common.mapper.TypeRef;
-import io.restassured.specification.RequestSpecification;
-import io.restassured.specification.ResponseSpecification;
 import api.models.BaseModel;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.HttpRequest;
 import api.requests.skelethon.interfaces.CrudEndpointInterface;
 
+import io.restassured.common.mapper.TypeRef;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
+
 import java.util.List;
 
-public class ValidatedCrudRequester<T extends BaseModel> extends HttpRequest implements CrudEndpointInterface{
+public class ValidatedCrudRequester<T extends BaseModel> extends HttpRequest
+        implements CrudEndpointInterface {
     private CrudRequester crudRequester;
 
-    public ValidatedCrudRequester(RequestSpecification requestSpecification, Endpoint endpoint, ResponseSpecification responseSpecification) {
+    public ValidatedCrudRequester(
+            RequestSpecification requestSpecification,
+            Endpoint endpoint,
+            ResponseSpecification responseSpecification) {
         super(requestSpecification, endpoint, responseSpecification);
-        this.crudRequester = new CrudRequester(requestSpecification, endpoint, responseSpecification);
+        this.crudRequester =
+                new CrudRequester(requestSpecification, endpoint, responseSpecification);
     }
 
     @Override
@@ -43,16 +49,10 @@ public class ValidatedCrudRequester<T extends BaseModel> extends HttpRequest imp
     }
 
     public <R> List<R> getList(TypeRef<List<R>> typeRef) {
-        return crudRequester
-                .getList()
-                .extract()
-                .as(typeRef);
+        return crudRequester.getList().extract().as(typeRef);
     }
 
     public <R> List<R> getListById(long id, TypeRef<List<R>> typeRef) {
-        return crudRequester
-                .getListById(id)
-                .extract()
-                .as(typeRef);
+        return crudRequester.getListById(id).extract().as(typeRef);
     }
 }

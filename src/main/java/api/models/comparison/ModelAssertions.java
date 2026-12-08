@@ -17,21 +17,21 @@ public class ModelAssertions extends AbstractAssert<ModelAssertions, Object> {
     }
 
     public ModelAssertions match() {
-        ModelComparisonConfigLoader configLoader = new ModelComparisonConfigLoader("model-comparison.properties");
-        ModelComparisonConfigLoader.ComparisonRule rule = configLoader.getRuleFor(request.getClass());
+        ModelComparisonConfigLoader configLoader =
+                new ModelComparisonConfigLoader("model-comparison.properties");
+        ModelComparisonConfigLoader.ComparisonRule rule =
+                configLoader.getRuleFor(request.getClass());
 
         if (rule != null) {
-            ModelComparator.ComparisonResult result = ModelComparator.compareFields(
-                    request,
-                    response,
-                    rule.getFieldMappings()
-            );
+            ModelComparator.ComparisonResult result =
+                    ModelComparator.compareFields(request, response, rule.getFieldMappings());
 
             if (!result.isSuccess()) {
                 failWithMessage("Model comparison failed with mismatched fields:\n%s", result);
             }
         } else {
-            failWithMessage("No comparison rule found for class %s", request.getClass().getSimpleName());
+            failWithMessage(
+                    "No comparison rule found for class %s", request.getClass().getSimpleName());
         }
 
         return this;

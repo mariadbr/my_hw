@@ -5,6 +5,7 @@ import api.dao.AccountDao;
 import api.dao.TransactionDao;
 import api.dao.UserDao;
 import api.models.TransactionType;
+
 import lombok.Builder;
 import lombok.Data;
 
@@ -21,19 +22,22 @@ public class DBRequest {
     private Class<?> extractAsClass;
 
     public enum RequestType {
-        SELECT, INSERT, UPDATE, DELETE
+        SELECT,
+        INSERT,
+        UPDATE,
+        DELETE
     }
 
     public <T> T extractAs(Class<T> clazz) {
         this.extractAsClass = clazz;
-        return executeQuery(clazz); //исполнение sql запрос
+        return executeQuery(clazz); // исполнение sql запрос
     }
 
     private <T> T executeQuery(Class<T> clazz) {
         String sql = buildSQL();
 
-        try (Connection connection = getConnection(); //соединение с бд
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (Connection connection = getConnection(); // соединение с бд
+                PreparedStatement statement = connection.prepareStatement(sql)) {
 
             // Set parameters for conditions
             if (conditions != null) {
@@ -53,14 +57,16 @@ public class DBRequest {
                     return (T) mapToTransactionDao(resultSet);
                 }
                 // Add more mappings as needed
-                throw new UnsupportedOperationException("Mapping for " + clazz.getSimpleName() + " not implemented");
+                throw new UnsupportedOperationException(
+                        "Mapping for " + clazz.getSimpleName() + " not implemented");
             }
         } catch (SQLException e) {
             throw new RuntimeException("Database query failed", e);
         }
     }
 
-    private UserDao mapToUserDao(ResultSet resultSet) throws SQLException { //маппинг колонки к соответствующему userDAO
+    private UserDao mapToUserDao(ResultSet resultSet)
+            throws SQLException { // маппинг колонки к соответствующему userDAO
         if (resultSet.next()) {
             return UserDao.builder()
                     .id(resultSet.getLong("id"))
@@ -78,7 +84,7 @@ public class DBRequest {
             return AccountDao.builder()
                     .id(resultSet.getLong("id"))
                     .accountNumber(resultSet.getString("account_number"))
-                    .balance(resultSet.getFloat("balance")) //было getDouble
+                    .balance(resultSet.getFloat("balance")) // было getDouble
                     .customerId(resultSet.getLong("customer_id"))
                     .build();
         }
@@ -91,7 +97,9 @@ public class DBRequest {
                     .id(resultSet.getLong("id"))
                     .amount(resultSet.getFloat("amount"))
                     .type(TransactionType.valueOf(resultSet.getString("type")))
-                    .related_account_id(resultSet.getLong("related_account_id"))
+                    .related_account_id(resultSet.getObject("related_account_id", Long.class))
+                    .status(resultSet.getString("status"))
+                    .fraudCheckRequired(resultSet.getBoolean("fraud_check_required"))
                     .build();
         }
         return null;
@@ -107,12 +115,16 @@ public class DBRequest {
                     sql.append(" WHERE ");
                     for (int i = 0; i < conditions.size(); i++) {
                         if (i > 0) sql.append(" AND ");
-                        sql.append(conditions.get(i).getColumn()).append(" ").append(conditions.get(i).getOperator()).append(" ?");
+                        sql.append(conditions.get(i).getColumn())
+                                .append(" ")
+                                .append(conditions.get(i).getOperator())
+                                .append(" ?");
                     }
                 }
                 break;
             default:
-                throw new UnsupportedOperationException("Request type " + requestType + " not implemented");
+                throw new UnsupportedOperationException(
+                        "Request type " + requestType + " not implemented");
         }
 
         return sql.toString();
@@ -122,8 +134,7 @@ public class DBRequest {
         return DriverManager.getConnection(
                 Config.getProperty("db.url"),
                 Config.getProperty("db.username"),
-                Config.getProperty("db.password")
-        );
+                Config.getProperty("db.password"));
     }
 
     public static DBRequestBuilder builder() {
@@ -151,14 +162,15 @@ public class DBRequest {
             return this;
         }
 
-        public <T> T extractAs(Class<T> clazz) { //аналогично вызову метода .build()
+        public <T> T extractAs(Class<T> clazz) { // аналогично вызову метода .build()
             this.extractAsClass = clazz;
-            DBRequest request = DBRequest.builder()
-                    .requestType(requestType)
-                    .table(table)
-                    .conditions(conditions)
-                    .extractAsClass(extractAsClass)
-                    .build(); //его результат(билдера) это какой-то SQL запрос
+            DBRequest request =
+                    DBRequest.builder()
+                            .requestType(requestType)
+                            .table(table)
+                            .conditions(conditions)
+                            .extractAsClass(extractAsClass)
+                            .build(); // его результат(билдера) это какой-то SQL запрос
             return request.extractAs(clazz);
         }
     }

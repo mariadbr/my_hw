@@ -1,4 +1,3 @@
 package api.dao;
 
-public abstract class BaseDao {
-}
+public abstract class BaseDao {}

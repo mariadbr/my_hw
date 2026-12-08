@@ -3,20 +3,22 @@ package iteration2.ui;
 import api.configs.Config;
 import api.models.CreateUserRequest;
 import api.specs.RequestSpecs;
+
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.Selenide;
+
 import common.extensions.DepositExtension;
-import common.extensions.UserSessionExtension;
-import common.extensions.WithAccountExtension;
+
 import iteration2.api.BaseTest;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Map;
 
-//@ExtendWith(UserSessionExtension.class)
-//@ExtendWith(WithAccountExtension.class)
+// @ExtendWith(UserSessionExtension.class)
+// @ExtendWith(WithAccountExtension.class)
 @ExtendWith(DepositExtension.class)
 public class BaseUiTest extends BaseTest {
     @BeforeAll
@@ -26,10 +28,10 @@ public class BaseUiTest extends BaseTest {
         Configuration.browser = Config.getProperty("browser");
         Configuration.browserSize = Config.getProperty("browserSize");
         Configuration.headless = true;
+        Configuration.timeout = 10000;
 
-        Configuration.browserCapabilities.setCapability("selenoid:options",
-                Map.of("enableVNC", true, "enableLog", true)
-        );
+        Configuration.browserCapabilities.setCapability(
+                "selenoid:options", Map.of("enableVNC", true, "enableLog", true));
     }
 
     @AfterEach

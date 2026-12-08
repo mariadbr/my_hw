@@ -7,7 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class LoginUserResponse extends BaseModel{
+public class LoginUserResponse extends BaseModel {
     private String username;
     private String role;
 }

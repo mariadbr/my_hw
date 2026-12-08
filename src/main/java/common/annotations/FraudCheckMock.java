@@ -13,39 +13,25 @@ public @interface FraudCheckMock {
         CONNECTION_RESET
     }
 
-    /**
-     * The fraud check status to return
-     */
+    /** The fraud check status to return */
     String status() default "SUCCESS";
 
-    /**
-     * The fraud check decision
-     */
+    /** The fraud check decision */
     String decision() default "APPROVED";
 
-    /**
-     * The risk score (0.0 to 1.0)
-     */
+    /** The risk score (0.0 to 1.0) */
     double riskScore() default 0.2;
 
-    /**
-     * The reason for the fraud check result
-     */
+    /** The reason for the fraud check result */
     String reason() default "Low risk transaction";
 
-    /**
-     * Whether manual review is required
-     */
+    /** Whether manual review is required */
     boolean requiresManualReview() default false;
 
-    /**
-     * Whether additional verification is required
-     */
+    /** Whether additional verification is required */
     boolean additionalVerificationRequired() default false;
 
-    /**
-     * The WireMock port to use
-     */
+    /** The WireMock port to use */
     int port() default 8080;
 
     /** HTTP status returned by the mocked Fraud service. */
@@ -57,8 +43,6 @@ public @interface FraudCheckMock {
     /** Transport-level failure to simulate. */
     ServiceFault serviceFault() default ServiceFault.NONE;
 
-    /**
-     * The endpoint path to mock
-     */
+    /** The endpoint path to mock */
     String endpoint() default "/fraud-check";
 }

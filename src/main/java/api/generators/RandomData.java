@@ -2,39 +2,31 @@ package api.generators;
 
 import org.apache.commons.lang3.RandomStringUtils;
 
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class RandomData {
     private RandomData() {}
 
-//    public static String getUsername() {
-//        return RandomStringUtils.randomAlphabetic(10);
-//    }
-//
-//    public static String getPassword() {
-//        return RandomStringUtils.randomAlphabetic(3).toUpperCase() +
-//                RandomStringUtils.randomAlphabetic(5).toLowerCase() +
-//                RandomStringUtils.randomNumeric(3) + "$@#";
-//    }
-
     public static float getRandomPositiveFloat() {
-        float min = 1.0f;
-        float max = 5000.0f;
-        return min + new Random().nextFloat() * (max - min);
+        return ThreadLocalRandom.current().nextInt(1, 500001)
+                / 100.0f; // от 0.01 до 5000.00, шаг: 0.01
+    }
+
+    public static float getRandomPositiveFloat(float minAmount, float maxAmount) {
+        int minCents = Math.round(minAmount * 100);
+        int maxCents = Math.round(maxAmount * 100);
+        return ThreadLocalRandom.current().nextInt(minCents, maxCents + 1) / 100.0f;
     }
 
     public static float getRandomNegativeFloat() {
-        return -(1.0f + new Random().nextFloat() * 4999.0f);
-    }
-
-    public static long getRandomAccountId() {
-        return Long.parseLong(RandomStringUtils.randomNumeric(6));
+        return -getRandomPositiveFloat();
     }
 
     public static String getRandomValidName() {
-        return RandomStringUtils.randomAlphabetic(1).toUpperCase() +
-                RandomStringUtils.randomAlphabetic(3).toLowerCase() +
-                " " + RandomStringUtils.randomAlphabetic(1).toUpperCase() +
-                RandomStringUtils.randomAlphabetic(4).toLowerCase();
+        return RandomStringUtils.randomAlphabetic(1).toUpperCase()
+                + RandomStringUtils.randomAlphabetic(3).toLowerCase()
+                + " "
+                + RandomStringUtils.randomAlphabetic(1).toUpperCase()
+                + RandomStringUtils.randomAlphabetic(4).toLowerCase();
     }
 }
