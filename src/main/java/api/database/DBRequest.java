@@ -114,7 +114,9 @@ public class DBRequest {
                 if (conditions != null && !conditions.isEmpty()) {
                     sql.append(" WHERE ");
                     for (int i = 0; i < conditions.size(); i++) {
-                        if (i > 0) sql.append(" AND ");
+                        if (i > 0) {
+                            sql.append(" AND ");
+                        }
                         sql.append(conditions.get(i).getColumn())
                                 .append(" ")
                                 .append(conditions.get(i).getOperator())

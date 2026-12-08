@@ -420,7 +420,8 @@ public class TransferWithFraudCheckTest extends BaseTest {
             named = "runKnownDefects",
             matches = "true",
             disabledReason =
-                    "preprod_version: 20s fraud service delay returns APPROVED instead of manual review")
+                    "preprod_version: 20s fraud service delay returns APPROVED"
+                            + " instead of manual review")
     public void transferWithFraudCheckServiceTimeoutFallsBackToManualReviewTest() {
         assertFraudServiceFailureFallsBackToManualReview();
     }

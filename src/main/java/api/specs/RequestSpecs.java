@@ -26,10 +26,9 @@ public class RequestSpecs {
                 .setAccept(ContentType.JSON)
                 .setConfig(
                         RestAssuredConfig.config()
-                                .logConfig(
-                                        LogConfig.logConfig()
-                                                .enableLoggingOfRequestAndResponseIfValidationFails()
-                                                .blacklistHeader("Authorization")))
+                                .logConfig(LogConfig.logConfig()
+                                        .enableLoggingOfRequestAndResponseIfValidationFails()
+                                        .blacklistHeader("Authorization")))
                 .setBaseUri(Config.getProperty("server") + Config.getProperty("apiVersion"));
     }
 
