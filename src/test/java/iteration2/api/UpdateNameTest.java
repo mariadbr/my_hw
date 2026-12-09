@@ -16,6 +16,7 @@ import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
 
 import common.annotations.TestVersion;
+import common.helpers.StepLogger;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -89,13 +90,16 @@ public class UpdateNameTest extends BaseTest {
         updateCustomerProfileRequest.setName(name);
 
         // изменение имени
-        new CrudRequester(
-                        RequestSpecs.authAsUser(
-                                createUserRequest.getUsername(), createUserRequest.getPassword()),
-                        Endpoint.UPDATE_CUSTOMER_PROFILE,
-                        ResponseSpecs.requestReturnsBadRequestWithMessage(
-                                AlertMessage.NAME_MUST_CONTAIN_TWO_WORDS.getMessage()))
-                .put(updateCustomerProfileRequest);
+        StepLogger.log("Недопустимое имя '" + name + "' отклоняется с HTTP 400", () -> {
+            new CrudRequester(
+                            RequestSpecs.authAsUser(
+                                    createUserRequest.getUsername(),
+                                    createUserRequest.getPassword()),
+                            Endpoint.UPDATE_CUSTOMER_PROFILE,
+                            ResponseSpecs.requestReturnsBadRequestWithMessage(
+                                    AlertMessage.NAME_MUST_CONTAIN_TWO_WORDS.getMessage()))
+                    .put(updateCustomerProfileRequest);
+        });
 
         // проверка имени
         GetCustomerProfileResponse getCustomerProfileResponse =

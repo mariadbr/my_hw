@@ -11,6 +11,8 @@ import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.WebDriverRunner;
 
+import common.helpers.StepLogger;
+
 import lombok.Getter;
 
 import org.openqa.selenium.Alert;
@@ -60,9 +62,11 @@ public abstract class BasePage<T extends BasePage> {
     }
 
     public static void authAsUser(String username, String password) {
-        String userAuthHeader = RequestSpecs.getAuthHeader(username, password);
-        Selenide.open("/");
-        Selenide.localStorage().setItem("authToken", userAuthHeader);
+        StepLogger.log("Авторизация пользователя " + username + " в браузере через API", () -> {
+            String userAuthHeader = RequestSpecs.getAuthHeader(username, password);
+            Selenide.open("/");
+            Selenide.localStorage().setItem("authToken", userAuthHeader);
+        });
     }
 
     public static void authAsUser(CreateUserRequest createUserRequest) {

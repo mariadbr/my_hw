@@ -10,6 +10,7 @@ import api.requests.skelethon.interfaces.GetAll;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
 
+import common.helpers.StepLogger;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
@@ -24,14 +25,17 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
 
     @Override
     public ValidatableResponse post(BaseModel model) {
-        var body = model == null ? "" : model;
+        return StepLogger.log("POST запрос на " + endpoint.getUrl(), () -> {
+            var body = model == null ? "" : model;
 
-        return given().spec(requestSpecification)
-                .body(body)
-                .post(endpoint.getUrl())
-                .then()
-                .assertThat()
-                .spec(responseSpecification);
+            return given()
+                    .spec(requestSpecification)
+                    .body(body)
+                    .post(endpoint.getUrl())
+                    .then()
+                    .assertThat()
+                    .spec(responseSpecification);
+        });
     }
 
     public ValidatableResponse post() {
@@ -40,50 +44,59 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
 
     @Override
     public ValidatableResponse get() {
-        return given().spec(requestSpecification)
-                .get(endpoint.getUrl())
-                .then()
-                .assertThat()
-                .spec(responseSpecification);
+        return StepLogger.log("GET запрос на " + endpoint.getUrl(), () -> {
+            return given().spec(requestSpecification)
+                    .get(endpoint.getUrl())
+                    .then()
+                    .assertThat()
+                    .spec(responseSpecification);
+        });
     }
 
-    // вместо update должен быть put?
     @Override
     public ValidatableResponse put(BaseModel model) {
-        return given().spec(requestSpecification)
-                .body(model)
-                .put(endpoint.getUrl())
-                .then()
-                .assertThat()
-                .spec(responseSpecification);
+        return StepLogger.log("PUT запрос на " + endpoint.getUrl() + " с телом " + model, () -> {
+            return given().spec(requestSpecification)
+                    .body(model)
+                    .put(endpoint.getUrl())
+                    .then()
+                    .assertThat()
+                    .spec(responseSpecification);
+        });
     }
 
     @Override
     public ValidatableResponse getList() {
-        return given().spec(requestSpecification)
-                .get(endpoint.getUrl())
-                .then()
-                .assertThat()
-                .spec(responseSpecification);
+        return StepLogger.log("GET запрос на " + endpoint.getUrl(), () -> {
+            return given().spec(requestSpecification)
+                    .get(endpoint.getUrl())
+                    .then()
+                    .assertThat()
+                    .spec(responseSpecification);
+        });
     }
 
     @Override
     public ValidatableResponse getListById(long id) {
-        return given().spec(requestSpecification)
-                .pathParam("accountId", id)
-                .get(endpoint.getUrl())
-                .then()
-                .assertThat()
-                .spec(responseSpecification);
+        return StepLogger.log("GET запрос на " + endpoint.getUrl() + " c id " + id, () -> {
+            return given().spec(requestSpecification)
+                    .pathParam("accountId", id)
+                    .get(endpoint.getUrl())
+                    .then()
+                    .assertThat()
+                    .spec(responseSpecification);
+        });
     }
 
     @Override
     public ValidatableResponse delete(long id) {
-        return given().spec(RequestSpecs.adminSpec())
-                .pathParam("id", id)
-                .delete("/admin/users/{id}")
-                .then()
-                .assertThat()
-                .spec(ResponseSpecs.requestReturnsOK());
+        return StepLogger.log("DELETE запрос на " + endpoint.getUrl() + " с id " + id, () -> {
+            return given().spec(RequestSpecs.adminSpec())
+                    .pathParam("id", id)
+                    .delete("/admin/users/{id}")
+                    .then()
+                    .assertThat()
+                    .spec(ResponseSpecs.requestReturnsOK());
+        });
     }
 }

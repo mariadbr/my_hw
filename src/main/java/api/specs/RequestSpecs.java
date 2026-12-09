@@ -4,13 +4,14 @@ import api.configs.Config;
 import api.models.LoginUserRequest;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.requesters.CrudRequester;
-
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.config.LogConfig;
-import io.restassured.config.RestAssuredConfig;
+import io.restassured.filter.log.RequestLoggingFilter;
+import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -24,11 +25,14 @@ public class RequestSpecs {
         return new RequestSpecBuilder()
                 .setContentType(ContentType.JSON)
                 .setAccept(ContentType.JSON)
-                .setConfig(
-                        RestAssuredConfig.config()
-                                .logConfig(LogConfig.logConfig()
-                                        .enableLoggingOfRequestAndResponseIfValidationFails()
-                                        .blacklistHeader("Authorization")))
+//                .setConfig(
+//                        RestAssuredConfig.config()
+//                                .logConfig(LogConfig.logConfig()
+//                                        .enableLoggingOfRequestAndResponseIfValidationFails()
+//                                        .blacklistHeader("Authorization")))
+                .addFilters(List.of(new RequestLoggingFilter(), new ResponseLoggingFilter(),
+                        //автоматически все запросы будут логироваться в allure
+                        new AllureRestAssured()))
                 .setBaseUri(Config.getProperty("server") + Config.getProperty("apiVersion"));
     }
 

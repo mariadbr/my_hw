@@ -1,23 +1,43 @@
 package common.utils;
 
+import common.helpers.StepLogger;
+
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+/**
+ * Принимаем на вход общего ретрая:
+ * 1) что повторяем
+ * 2) условие выхода
+ * 3) максимальное количество попыток
+ * 4) задержка между каждой попыткой
+ */
 public class RetryUtils {
     public static <T> T retry(
-            Supplier<T> action, Predicate<T> condition, int maxAttempts, long delayMillies) {
+            String title,
+            Supplier<T> action,
+            Predicate<T> condition,
+            int maxAttempts,
+            long delayMillis) {
+
         T result = null;
         int attempts = 0;
+
         while (attempts < maxAttempts) {
             attempts++;
-            result = action.get();
 
-            if (condition.test(result)) {
-                return result;
+            try {
+                result = StepLogger.log("Attempt " + attempts + ": " + title, () -> action.get());
+
+                if (condition.test(result)) {
+                    return result;
+                }
+            } catch (Throwable e) {
+                System.out.println("Exception " + e.getMessage());
             }
 
             try {
-                Thread.sleep(delayMillies);
+                Thread.sleep(delayMillis);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }

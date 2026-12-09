@@ -15,6 +15,7 @@ import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
 
 import common.annotations.TestVersion;
+import common.helpers.StepLogger;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -117,13 +118,18 @@ public class DepositMoneyTest extends BaseTest {
         depositMoneyRequest.setAmount(amount);
 
         // депозит денег
-        new CrudRequester(
-                        RequestSpecs.authAsUser(
-                                createUserRequest.getUsername(), createUserRequest.getPassword()),
-                        Endpoint.ACCOUNTS_DEPOSIT,
-                        ResponseSpecs.requestReturnsBadRequestWithMessage(
-                                AlertMessage.DEPOSIT_AMOUNT_EXCEEDS_5000.getMessage()))
-                .post(depositMoneyRequest);
+        StepLogger.log(
+                "Пополнение на " + amount + " сверх лимита 5000 отклоняется с HTTP 400",
+                () -> {
+                    new CrudRequester(
+                                    RequestSpecs.authAsUser(
+                                            createUserRequest.getUsername(),
+                                            createUserRequest.getPassword()),
+                                    Endpoint.ACCOUNTS_DEPOSIT,
+                                    ResponseSpecs.requestReturnsBadRequestWithMessage(
+                                            AlertMessage.DEPOSIT_AMOUNT_EXCEEDS_5000.getMessage()))
+                            .post(depositMoneyRequest);
+                });
 
         // проверка
         List<GetCustomerAccountsResponse> getCustomerAccountResponseList =
@@ -173,13 +179,16 @@ public class DepositMoneyTest extends BaseTest {
         depositMoneyRequest.setAmount(RandomData.getRandomNegativeFloat());
 
         // депозит денег
-        new CrudRequester(
-                        RequestSpecs.authAsUser(
-                                createUserRequest.getUsername(), createUserRequest.getPassword()),
-                        Endpoint.ACCOUNTS_DEPOSIT,
-                        ResponseSpecs.requestReturnsBadRequestWithMessage(
-                                AlertMessage.INVALID_ACCOUNT_OR_AMOUNT.getMessage()))
-                .post(depositMoneyRequest);
+        StepLogger.log("Пополнение на отрицательную сумму отклоняется с HTTP 400", () -> {
+            new CrudRequester(
+                            RequestSpecs.authAsUser(
+                                    createUserRequest.getUsername(),
+                                    createUserRequest.getPassword()),
+                            Endpoint.ACCOUNTS_DEPOSIT,
+                            ResponseSpecs.requestReturnsBadRequestWithMessage(
+                                    AlertMessage.INVALID_ACCOUNT_OR_AMOUNT.getMessage()))
+                    .post(depositMoneyRequest);
+        });
 
         // проверка
         List<GetCustomerAccountsResponse> getCustomerAccountsResponseList =
@@ -240,14 +249,16 @@ public class DepositMoneyTest extends BaseTest {
         depositMoneyRequest.setAccountId(createSecondUserAccountResponse.getId());
 
         // депозит
-        new CrudRequester(
-                        RequestSpecs.authAsUser(
-                                createFirstUserRequest.getUsername(),
-                                createFirstUserRequest.getPassword()),
-                        Endpoint.ACCOUNTS_DEPOSIT,
-                        ResponseSpecs.requestReturnsForbidden(
-                                AlertMessage.UNAUTHORIZED_ACCESS_TO_ACCOUNT.getMessage()))
-                .post(depositMoneyRequest);
+        StepLogger.log("Пополнение чужого счёта отклоняется с HTTP 403", () -> {
+            new CrudRequester(
+                            RequestSpecs.authAsUser(
+                                    createFirstUserRequest.getUsername(),
+                                    createFirstUserRequest.getPassword()),
+                            Endpoint.ACCOUNTS_DEPOSIT,
+                            ResponseSpecs.requestReturnsForbidden(
+                                    AlertMessage.UNAUTHORIZED_ACCESS_TO_ACCOUNT.getMessage()))
+                    .post(depositMoneyRequest);
+        });
 
         // проверка аккаунта 1 юзера
         List<GetCustomerAccountsResponse> firstUserGetCustomerAccountsResponseList =
@@ -317,13 +328,16 @@ public class DepositMoneyTest extends BaseTest {
         depositMoneyRequest.setAccountId(Long.MAX_VALUE);
 
         // депозит денег
-        new CrudRequester(
-                        RequestSpecs.authAsUser(
-                                createUserRequest.getUsername(), createUserRequest.getPassword()),
-                        Endpoint.ACCOUNTS_DEPOSIT,
-                        ResponseSpecs.requestReturnsForbidden(
-                                AlertMessage.UNAUTHORIZED_ACCESS_TO_ACCOUNT.getMessage()))
-                .post(depositMoneyRequest);
+        StepLogger.log("Пополнение несуществующего счёта отклоняется с HTTP 403", () -> {
+            new CrudRequester(
+                            RequestSpecs.authAsUser(
+                                    createUserRequest.getUsername(),
+                                    createUserRequest.getPassword()),
+                            Endpoint.ACCOUNTS_DEPOSIT,
+                            ResponseSpecs.requestReturnsForbidden(
+                                    AlertMessage.UNAUTHORIZED_ACCESS_TO_ACCOUNT.getMessage()))
+                    .post(depositMoneyRequest);
+        });
 
         // проверка
         List<GetCustomerAccountsResponse> getCustomerAccountsResponseList =

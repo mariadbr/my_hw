@@ -21,6 +21,7 @@ import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
 
 import common.annotations.TestVersion;
+import common.helpers.StepLogger;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -334,14 +335,18 @@ public class TransferMoneyTest extends BaseTest {
         transferMoneyRequest.setReceiverAccountId(createSecondAccountResponse.getId());
         transferMoneyRequest.setAmount(RandomData.getRandomNegativeFloat());
 
-        new CrudRequester(
-                        RequestSpecs.authAsUser(
-                                createUserRequest.getUsername(), createUserRequest.getPassword()),
-                        Endpoint.ACCOUNTS_TRANSFER,
-                        ResponseSpecs.requestReturnsBadRequestWithMessage(
-                                AlertMessage.INVALID_TRANSFER_INSUFFICIENT_FUNDS_OR_INVALID_ACCOUNTS
-                                        .getMessage()))
-                .post(transferMoneyRequest);
+        StepLogger.log("Перевод отрицательной суммы отклоняется с HTTP 400", () -> {
+            new CrudRequester(
+                            RequestSpecs.authAsUser(
+                                    createUserRequest.getUsername(),
+                                    createUserRequest.getPassword()),
+                            Endpoint.ACCOUNTS_TRANSFER,
+                            ResponseSpecs.requestReturnsBadRequestWithMessage(
+                                    AlertMessage
+                                            .INVALID_TRANSFER_INSUFFICIENT_FUNDS_OR_INVALID_ACCOUNTS
+                                            .getMessage()))
+                    .post(transferMoneyRequest);
+        });
 
         // проверка 1 и 2 счета
         List<GetCustomerAccountsResponse> getCustomerAccountsResponseList =
@@ -444,14 +449,19 @@ public class TransferMoneyTest extends BaseTest {
         transferMoneyRequest.setReceiverAccountId(createSecondUserAccountResponse.getId());
         transferMoneyRequest.setAmount(amount);
 
-        new CrudRequester(
-                        RequestSpecs.authAsUser(
-                                createFirstUserRequest.getUsername(),
-                                createFirstUserRequest.getPassword()),
-                        Endpoint.ACCOUNTS_TRANSFER,
-                        ResponseSpecs.requestReturnsBadRequestWithMessage(
-                                AlertMessage.TRANSFER_AMOUNT_CANNOT_EXCEED_10000.getMessage()))
-                .post(transferMoneyRequest);
+        StepLogger.log(
+                "Перевод " + amount + " сверх лимита 10000 отклоняется с HTTP 400",
+                () -> {
+                    new CrudRequester(
+                                    RequestSpecs.authAsUser(
+                                            createFirstUserRequest.getUsername(),
+                                            createFirstUserRequest.getPassword()),
+                                    Endpoint.ACCOUNTS_TRANSFER,
+                                    ResponseSpecs.requestReturnsBadRequestWithMessage(
+                                            AlertMessage.TRANSFER_AMOUNT_CANNOT_EXCEED_10000
+                                                    .getMessage()))
+                            .post(transferMoneyRequest);
+                });
 
         // проверка счета 1 пользователя
         List<GetCustomerAccountsResponse> firstUserGetCustomerAccountsResponseList =
@@ -558,14 +568,16 @@ public class TransferMoneyTest extends BaseTest {
         transferMoneyRequest.setAmount(
                 MAX_DEPOSIT_AMOUNT.getAmount() + RandomData.getRandomPositiveFloat());
 
-        new CrudRequester(
-                        RequestSpecs.authAsUser(
-                                createFirstUserRequest.getUsername(),
-                                createFirstUserRequest.getPassword()),
-                        Endpoint.ACCOUNTS_TRANSFER,
-                        ResponseSpecs.requestReturnsBadRequestWithMessage(
-                                AlertMessage.INVALID_TRANSFER.getMessage()))
-                .post(transferMoneyRequest);
+        StepLogger.log("Перевод сверх доступного баланса отклоняется с HTTP 400", () -> {
+            new CrudRequester(
+                            RequestSpecs.authAsUser(
+                                    createFirstUserRequest.getUsername(),
+                                    createFirstUserRequest.getPassword()),
+                            Endpoint.ACCOUNTS_TRANSFER,
+                            ResponseSpecs.requestReturnsBadRequestWithMessage(
+                                    AlertMessage.INVALID_TRANSFER.getMessage()))
+                    .post(transferMoneyRequest);
+        });
 
         // проверка счета 1 пользователя
         List<GetCustomerAccountsResponse> firstUserGetCustomerAccountsResponseList =
