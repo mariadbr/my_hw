@@ -2,6 +2,7 @@ package api.requests.skelethon.requesters;
 
 import static io.restassured.RestAssured.given;
 
+import api.configs.Config;
 import api.models.BaseModel;
 import api.requests.skelethon.Endpoint;
 import api.requests.skelethon.HttpRequest;
@@ -16,6 +17,8 @@ import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
 
 public class CrudRequester extends HttpRequest implements CrudEndpointInterface, GetAll {
+    private final static String API_VERSION = Config.getProperty("apiVersion");
+
     public CrudRequester(
             RequestSpecification requestSpecification,
             Endpoint endpoint,
@@ -31,7 +34,7 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
             return given()
                     .spec(requestSpecification)
                     .body(body)
-                    .post(endpoint.getUrl())
+                    .post(API_VERSION + endpoint.getUrl())
                     .then()
                     .assertThat()
                     .spec(responseSpecification);
@@ -46,7 +49,7 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
     public ValidatableResponse get() {
         return StepLogger.log("GET запрос на " + endpoint.getUrl(), () -> {
             return given().spec(requestSpecification)
-                    .get(endpoint.getUrl())
+                    .get(API_VERSION + endpoint.getUrl())
                     .then()
                     .assertThat()
                     .spec(responseSpecification);
@@ -58,7 +61,7 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
         return StepLogger.log("PUT запрос на " + endpoint.getUrl() + " с телом " + model, () -> {
             return given().spec(requestSpecification)
                     .body(model)
-                    .put(endpoint.getUrl())
+                    .put(API_VERSION + endpoint.getUrl())
                     .then()
                     .assertThat()
                     .spec(responseSpecification);
@@ -69,7 +72,7 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
     public ValidatableResponse getList() {
         return StepLogger.log("GET запрос на " + endpoint.getUrl(), () -> {
             return given().spec(requestSpecification)
-                    .get(endpoint.getUrl())
+                    .get(API_VERSION + endpoint.getUrl())
                     .then()
                     .assertThat()
                     .spec(responseSpecification);
@@ -81,7 +84,7 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
         return StepLogger.log("GET запрос на " + endpoint.getUrl() + " c id " + id, () -> {
             return given().spec(requestSpecification)
                     .pathParam("accountId", id)
-                    .get(endpoint.getUrl())
+                    .get(API_VERSION + endpoint.getUrl())
                     .then()
                     .assertThat()
                     .spec(responseSpecification);
@@ -93,7 +96,7 @@ public class CrudRequester extends HttpRequest implements CrudEndpointInterface,
         return StepLogger.log("DELETE запрос на " + endpoint.getUrl() + " с id " + id, () -> {
             return given().spec(RequestSpecs.adminSpec())
                     .pathParam("id", id)
-                    .delete("/admin/users/{id}")
+                    .delete(API_VERSION + "/admin/users/{id}")
                     .then()
                     .assertThat()
                     .spec(ResponseSpecs.requestReturnsOK());
