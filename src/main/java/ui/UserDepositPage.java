@@ -6,6 +6,8 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
 
+import common.helpers.StepLogger;
+
 import java.time.Duration;
 
 public class UserDepositPage extends BasePage<UserDepositPage> {
@@ -14,15 +16,22 @@ public class UserDepositPage extends BasePage<UserDepositPage> {
     private SelenideElement depositButton = $(Selectors.byText("💵 Deposit"));
 
     public UserDepositPage depositMoney(String accountNumber, String amount) {
-        accountSelector
-                .$$("option")
-                .findBy(Condition.text(accountNumber))
-                .shouldBe(Condition.exist, Duration.ofSeconds(6));
+        StepLogger.log("Заполнить пополнение счёта " + accountNumber + " на " + amount, () -> {
+            accountSelector
+                    .$$("option")
+                    .findBy(Condition.text(accountNumber))
+                    .shouldBe(Condition.exist, Duration.ofSeconds(6));
 
-        accountSelector.selectOptionContainingText(accountNumber);
-        enterAmountInput.setValue(amount);
-        depositButton.click();
-        return this;
+            accountSelector.selectOptionContainingText(accountNumber);
+            enterAmountInput.setValue(amount);
+            attachScreenshot();
+        });
+        return StepLogger.log("Отправить форму пополнения счёта", () -> {
+            // Снимок до нажатия: действие открывает системный alert.
+            attachScreenshot();
+            depositButton.click();
+            return this;
+        });
     }
 
     @Override

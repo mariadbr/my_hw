@@ -2,14 +2,12 @@ package iteration2.ui;
 
 import api.configs.Config;
 import api.models.CreateUserRequest;
-import api.specs.RequestSpecs;
 
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.Selenide;
 
 import com.codeborne.selenide.logevents.SelenideLogger;
 import common.extensions.DepositExtension;
-import common.helpers.StepLogger;
 
 import io.qameta.allure.selenide.AllureSelenide;
 import iteration2.api.BaseTest;
@@ -17,6 +15,8 @@ import iteration2.api.BaseTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.ExtendWith;
+
+import ui.BasePage;
 
 import java.util.Map;
 
@@ -43,11 +43,7 @@ public class BaseUiTest extends BaseTest {
     }
 
     public static void authAsUser(String username, String password) {
-        StepLogger.log("Авторизация пользователя " + username + " в браузере через API", () -> {
-            String userAuthHeader = RequestSpecs.getAuthHeader(username, password);
-            Selenide.open("/");
-            Selenide.localStorage().setItem("authToken", userAuthHeader);
-        });
+        BasePage.authAsUser(username, password);
     }
 
     public static void authAsUser(CreateUserRequest createUserRequest) {

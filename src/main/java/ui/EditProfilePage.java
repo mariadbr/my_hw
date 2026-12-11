@@ -6,6 +6,8 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
 
+import common.helpers.StepLogger;
+
 import lombok.Getter;
 
 @Getter
@@ -19,19 +21,26 @@ public class EditProfilePage extends BasePage<EditProfilePage> {
     }
 
     public EditProfilePage enterNameAndWaitUntilStable(String name) {
-        String currentName = userName.shouldBe(Condition.visible).getText();
-        String expectedValue =
-                UserDashboard.USER_DEFAULT_NAME.equals(currentName) ? "" : currentName;
+        return StepLogger.log("Ввести имя пользователя: " + name, () -> {
+            String currentName = userName.shouldBe(Condition.visible).getText();
+            String expectedValue =
+                    UserDashboard.USER_DEFAULT_NAME.equals(currentName) ? "" : currentName;
 
-        // Wait for the profile GET to populate the controlled React input.
-        enterNewNameInput.shouldHave(Condition.value(expectedValue));
-        enterNewNameInput.setValue(name).shouldHave(Condition.value(name));
+            // Wait for the profile GET to populate the controlled React input.
+            enterNewNameInput.shouldHave(Condition.value(expectedValue));
+            enterNewNameInput.setValue(name).shouldHave(Condition.value(name));
+            attachScreenshot();
 
-        return this;
+            return this;
+        });
     }
 
     public EditProfilePage saveChanges() {
-        saveChangesButton.click();
-        return this;
+        return StepLogger.log("Сохранить изменения профиля", () -> {
+            // Снимок до нажатия: действие открывает системный alert.
+            attachScreenshot();
+            saveChangesButton.click();
+            return this;
+        });
     }
 }

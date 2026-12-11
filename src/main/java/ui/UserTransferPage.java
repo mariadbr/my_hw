@@ -6,6 +6,8 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
 
+import common.helpers.StepLogger;
+
 import java.time.Duration;
 
 public class UserTransferPage extends BasePage<UserTransferPage> {
@@ -23,17 +25,25 @@ public class UserTransferPage extends BasePage<UserTransferPage> {
 
     public UserTransferPage makeTransfer(
             String senderAccount, String recipientAccount, String amount) {
-        accountSelector
-                .$$("option")
-                .findBy(Condition.text(senderAccount))
-                .shouldBe(Condition.exist, Duration.ofSeconds(6));
+        String title = "Заполнить перевод " + amount + " со счёта " + senderAccount
+                + " на счёт " + recipientAccount;
+        StepLogger.log(title, () -> {
+            accountSelector
+                    .$$("option")
+                    .findBy(Condition.text(senderAccount))
+                    .shouldBe(Condition.exist, Duration.ofSeconds(6));
 
-        accountSelector.selectOptionContainingText(senderAccount);
-
-        enterRecipientAccountInput.setValue(recipientAccount);
-        enterAmountInput.setValue(amount);
-        confirmCheckbox.setSelected(true);
-        sendTransferButton.click();
-        return this;
+            accountSelector.selectOptionContainingText(senderAccount);
+            enterRecipientAccountInput.setValue(recipientAccount);
+            enterAmountInput.setValue(amount);
+            confirmCheckbox.setSelected(true);
+            attachScreenshot();
+        });
+        return StepLogger.log("Отправить форму перевода денег", () -> {
+            // Снимок до нажатия: действие открывает системный alert.
+            attachScreenshot();
+            sendTransferButton.click();
+            return this;
+        });
     }
 }

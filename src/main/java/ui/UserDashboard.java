@@ -2,8 +2,12 @@ package ui;
 
 import static com.codeborne.selenide.Selenide.$;
 
+import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
+import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+
+import common.helpers.StepLogger;
 
 import lombok.Getter;
 
@@ -21,17 +25,30 @@ public class UserDashboard extends BasePage<UserDashboard> {
     }
 
     public UserDashboard openDepositPage() {
-        depositMoneyButton.click();
-        return this;
+        return StepLogger.log("Открыть страницу пополнения счёта", () -> {
+            depositMoneyButton.click();
+            Selenide.page(UserDepositPage.class).accountSelector.shouldBe(Condition.visible);
+            attachScreenshot();
+            return this;
+        });
     }
 
     public UserDashboard openTransferPage() {
-        makeTransferButton.click();
-        return this;
+        return StepLogger.log("Открыть страницу перевода денег", () -> {
+            makeTransferButton.click();
+            Selenide.page(UserTransferPage.class).accountSelector.shouldBe(Condition.visible);
+            attachScreenshot();
+            return this;
+        });
     }
 
     public UserDashboard openEditProfilePage() {
-        userInfo.click();
-        return this;
+        return StepLogger.log("Открыть страницу редактирования профиля", () -> {
+            userInfo.click();
+            Selenide.page(EditProfilePage.class)
+                    .getEnterNewNameInput().shouldBe(Condition.visible);
+            attachScreenshot();
+            return this;
+        });
     }
 }

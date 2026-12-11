@@ -4,8 +4,6 @@ import api.generators.RandomData;
 import api.models.GetCustomerProfileResponse;
 import api.models.UpdateCustomerProfileRequest;
 
-import com.codeborne.selenide.Condition;
-
 import common.annotations.TestVersion;
 import common.annotations.UserSession;
 import common.storage.SessionStorage;
@@ -37,9 +35,7 @@ public class UpdateNameTest extends BaseUiTest {
                 .saveChanges()
                 .checkAlertMessageAndAccept(BankAlert.NAME_UPDATED_SUCCESSFULLY.getMessage())
                 .refreshPage()
-                .getUserName()
-                .shouldBe(Condition.visible)
-                .shouldHave(Condition.exactText(newName));
+                .checkUserName(newName);
 
         // проверка апи
         GetCustomerProfileResponse response =
@@ -65,9 +61,7 @@ public class UpdateNameTest extends BaseUiTest {
                 .checkAlertMessageAndAccept(
                         BankAlert.NAME_MUST_CONTAIN_TWO_WORDS_WITH_LETTERS_ONLY.getMessage())
                 .refreshPage()
-                .getUserName()
-                .shouldBe(Condition.visible)
-                .shouldBe(Condition.exactText(INITIAL_NAME));
+                .checkUserName(INITIAL_NAME);
 
         // проверка апи
         GetCustomerProfileResponse response =
