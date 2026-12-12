@@ -7,6 +7,8 @@ on:
       - '**'
     paths:
       - 'src/**'
+      - 'infra/**'
+      - '.github/workflows/run-tests.yaml'
 
 jobs: # аналог этапов
   run-tests:
@@ -34,6 +36,7 @@ jobs: # аналог этапов
         run: |
           docker pull selenium/standalone-chromium:156.0.8078.108-20261124
           docker compose -f infra/docker_compose/docker-compose.yaml up -d --wait --wait-timeout 180
+          curl -fsS http://localhost:4111/v3/api-docs -o /dev/null
 
       - name: Build project with Maven and run tests
         run: mvn -B -ntp clean package
@@ -55,3 +58,42 @@ jobs: # аналог этапов
 
       - name: Push Docker image
         run: docker push mariadobrinevskaya/nbank-tests:${{ github.sha }}
+
+      - name: Run Swagger coverage
+        if: always()
+        run: .swagger-coverage-commandline/bin/swagger-coverage-commandline -s http://localhost:4111/v3/api-docs -i target/swagger-coverage-output
+
+      - name: Load test report history
+        uses: actions/checkout@v4
+        if: always()
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Build test report
+        uses: simple-elf/allure-report-action@v1.7
+        if: always()
+        with:
+          gh_pages: gh-pages
+          allure_results: target/allure-results
+          allure_report: allure-report
+          allure_history: allure-history
+
+      - name: Build Swagger coverage report
+        if: always()
+        run: |
+          sudo mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
+          sudo cp -r allure-report allure-history/test-report/${{ github.run_number }}/
+          sudo cp swagger-coverage-report.html allure-history/test-report/${{ github.run_number }}/swagger-coverage/index.html
+
+      - name: Publish test report
+        uses: peaceiris/actions-gh-pages@v3
+        if: always()
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
+
+      - name: Clean up services
+        if: always()
+        run: cd infra/docker_compose && docker compose down

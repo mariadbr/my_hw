@@ -19,7 +19,7 @@ services:
       - nbank-network
 
   nbank:
-    image: nobugsme/nbank:preprod_version
+    image: nobugsme/nbank:with_fraud_check_with_swagger_fix
     container_name: nbank-app
     ports:
       - "4111:4111"
