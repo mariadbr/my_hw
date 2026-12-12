@@ -32,10 +32,10 @@ jobs: # аналог этапов
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
-        with:
-          platforms: arm64
+#      - name: Set up QEMU
+#        uses: docker/setup-qemu-action@v4
+#        with:
+#          platforms: arm64
 
       - name: Set up services
         run: |
