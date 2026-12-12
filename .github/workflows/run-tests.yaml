@@ -32,22 +32,11 @@ jobs: # аналог этапов
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
-        with:
-          platforms: arm64
-
       - name: Set up services
         run: |
           docker pull selenium/standalone-chromium:156.0.8078.108-20261124
-          docker compose -f infra/docker_compose/docker-compose.yaml up -d --wait --wait-timeout 300
+          docker compose -f infra/docker_compose/docker-compose.yaml up -d --wait --wait-timeout 180
           curl -fsS http://localhost:4111/v3/api-docs -o /dev/null
-
-      - name: Show backend healthcheck
-        if: failure()
-        run: |
-          docker inspect nbank-app --format '{{json .State.Health}}'
-          docker logs nbank-app
 
       - name: Build project with Maven and run tests
         run: mvn -B -ntp clean package
