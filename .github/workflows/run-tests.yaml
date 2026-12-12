@@ -43,6 +43,10 @@ jobs: # аналог этапов
           docker compose -f infra/docker_compose/docker-compose.yaml up -d --wait --wait-timeout 180
           curl -fsS http://localhost:4111/v3/api-docs -o /dev/null
 
+      - name: Show backend healthcheck
+        if: failure()
+        run: docker inspect nbank-app --format '{{json .State.Health}}'
+
       - name: Build project with Maven and run tests
         run: mvn -B -ntp clean package
         env:
